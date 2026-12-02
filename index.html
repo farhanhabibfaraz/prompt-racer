@@ -47,7 +47,7 @@ a{color:inherit}
 .game-shell{background:linear-gradient(160deg,#171A28,#0C0E15 55%,#090A10);border:1px solid rgba(255,255,255,.07);border-radius:24px;padding:16px;box-shadow:0 30px 70px rgba(15,10,30,.35),inset 0 1px 0 rgba(255,255,255,.08)}
 .hud{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
 .hud div{background:#191C28;border-radius:14px;padding:12px 14px;color:#fff;min-width:0}
-.hud label{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.12em;opacity:.55;font-weight:600;display:block;margin-bottom:4px}
+.hud label{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.12em;color:#fff;opacity:1;font-weight:600;display:block;margin-bottom:4px}
 .hud strong{font-family:"JetBrains Mono",monospace;font-size:18px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hud strong.small{font-size:14px;padding-top:3px}
 @media(max-width:560px){.hud{grid-template-columns:1fr 1fr}}
@@ -56,7 +56,7 @@ canvas{width:100%;height:100%;display:block}
 .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:auto;padding:32px;background:linear-gradient(180deg,rgba(7,8,15,.45),rgba(7,8,15,.92));color:#fff;z-index:3}
 .overlay.hidden{display:none}
 .overlay h2{font-size:38px;line-height:1.02;margin:0 0 12px;letter-spacing:-.02em;font-weight:800}
-.overlay p{opacity:.88;line-height:1.6;max-width:360px;margin:0 0 22px;font-size:15px}
+.overlay p{opacity:1;line-height:1.6;max-width:360px;margin:0 0 22px;font-size:15px;color:#fff}
 .level-kicker{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.14em;color:#FFD93B;border:1px solid rgba(255,217,59,.45);background:rgba(255,217,59,.12);padding:7px 12px;border-radius:999px;margin-bottom:14px}
 .level-pause{width:100%;max-width:500px;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:2px 0 18px;text-align:left;align-items:stretch}
 .level-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:16px 18px;backdrop-filter:blur(4px);height:100%;display:flex;flex-direction:column}
@@ -67,7 +67,7 @@ canvas{width:100%;height:100%;display:block}
 .level-card p{opacity:1;max-width:none;margin:0;font-size:14.5px;line-height:1.6;color:#fff}
 .level-card p a{color:#FFD93B;font-weight:700}
 .level-card b.prompt-title{font-family:"Plus Jakarta Sans",sans-serif;font-size:17px;line-height:1.4;display:block;color:#fff}
-.level-progress{grid-column:1/-1;font-family:"JetBrains Mono",monospace;font-size:11.5px;opacity:.75;text-align:center;margin:0 !important;max-width:none !important}
+.level-progress{grid-column:1/-1;font-family:"JetBrains Mono",monospace;font-size:11.5px;opacity:1;color:#fff;text-align:center;margin:0 !important;max-width:none !important}
 #levelOverlay{padding:28px 24px}
 #levelOverlay h2{font-size:32px;margin-bottom:6px}
 #levelOverlay .level-sub{margin-bottom:14px;font-size:14.5px}
@@ -80,7 +80,7 @@ canvas{width:100%;height:100%;display:block}
 .controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
 .controls button{border-radius:14px;border:0;background:#222635;color:#fff;font-size:15px;font-weight:700;padding:13px 6px;font-family:"Plus Jakarta Sans",sans-serif}
 .controls button:active{background:var(--accent)}
-.progress-label{display:flex;justify-content:space-between;margin-top:14px;color:#B9BCC8;font-family:"JetBrains Mono",monospace;font-size:11px;margin-top:8px;gap:8px;flex-wrap:wrap}
+.progress-label{display:flex;justify-content:space-between;margin-top:14px;color:#fff;font-family:"JetBrains Mono",monospace;font-size:11px;margin-top:8px;gap:8px;flex-wrap:wrap}
 .game-tools{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
 .game-tools button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:0 18px;font-size:13px;font-weight:700;font-family:"Plus Jakarta Sans",sans-serif}
 
@@ -116,8 +116,6 @@ canvas{width:100%;height:100%;display:block}
 .fact p{margin:0;font-size:14px;line-height:1.55;color:var(--ink)}
 .fact a{color:var(--accent);font-weight:700;text-decoration:none;word-break:break-all}
 .fact a:hover{text-decoration:underline}
-.fact.locked{border-style:dashed;display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.45}
-.fact.locked svg{width:15px;height:15px;flex-shrink:0}
 .intro-count{font-family:"JetBrains Mono",monospace;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
 
 /* Sidebar */
@@ -216,7 +214,7 @@ body.gated > *:not(.occ-gate){filter:blur(14px) saturate(.75);pointer-events:non
           <h2>Ready when you are</h2>
           <p>A short, unhurried drive. Gather prompt tokens, give traffic room, and watch out for misinformation.</p>
           <button class="btn btn-primary" id="startBtn">Start the drive</button>
-          <p style="margin:16px 0 0;font-size:12.5px;opacity:.7">Arrow keys or swipe · Space for a short boost</p>
+          <p style="margin:16px 0 0;font-size:12.5px;opacity:1">Arrow keys or swipe · Space for a short boost</p>
         </div>
 
         <div class="overlay hidden" id="levelOverlay" role="dialog" aria-modal="true" aria-labelledby="levelTitle">
@@ -235,7 +233,7 @@ body.gated > *:not(.occ-gate){filter:blur(14px) saturate(.75);pointer-events:non
             <p class="level-progress" id="levelProgress"></p>
           </div>
           <button class="btn btn-primary" id="continueBtn">Continue driving →</button>
-          <p style="margin:14px 0 0;font-size:12.5px;opacity:.7">Press Space or Enter to continue</p>
+          <p style="margin:14px 0 0;font-size:12.5px;opacity:1">Press Space or Enter to continue</p>
         </div>
 
         <div class="overlay hidden" id="overOverlay">
@@ -387,7 +385,9 @@ var INTRO_FACTS=[
  {label:'GITHUB', short:'GitHub', text:'Everything he builds in the open lives on GitHub:', link:'https://github.com/farhanhabibfaraz', linkText:'github.com/farhanhabibfaraz'}
 ];
 var LOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>';
-var AREA_STEP=350, FINISH_SCORE=2450;
+// Level thresholds: each level needs more points than the one before,
+// so later levels last longer even though combos pay more late in the game.
+var LEVEL_SCORES=[350,800,1350,2000,2750,3600,4600], FINISH_SCORE=4600;
 // Final prize contact details are NOT shipped in this page in any form.
 // They must be delivered by a server-side action after a verified finish (server-backed build).
 
@@ -492,16 +492,14 @@ function renderIntro(){
   if(!box) return;
   box.innerHTML='';
   INTRO_FACTS.forEach(function(f,i){
+    // Unrevealed facts stay invisible: nothing is shown for them until
+    // their level is finished, then they appear. No locked placeholder.
+    if(i>=introRevealed) return;
     var d=document.createElement('div');
-    if(i<introRevealed){
-      d.className='fact';
-      var html='<span class="flabel">'+f.label+'</span><p>'+f.text+'</p>';
-      if(f.link) html='<span class="flabel">'+f.label+'</span><p>'+f.text+' <a href="'+f.link+'" target="_blank" rel="noopener">'+f.linkText+'</a></p>';
-      d.innerHTML=html;
-    } else {
-      d.className='fact locked';
-      d.innerHTML=LOCK_SVG+'<span>Locked, reach '+LEVELS[i]+' to reveal</span>';
-    }
+    d.className='fact';
+    var html='<span class="flabel">'+f.label+'</span><p>'+f.text+'</p>';
+    if(f.link) html='<span class="flabel">'+f.label+'</span><p>'+f.text+' <a href="'+f.link+'" target="_blank" rel="noopener">'+f.linkText+'</a></p>';
+    d.innerHTML=html;
     box.appendChild(d);
   });
   var c=document.getElementById('introCount');
@@ -619,8 +617,9 @@ function updateHUD(){
 }
 function areaCheck(){
   if(state!=='playing') return;
-  var na=Math.min(6, Math.floor(score/AREA_STEP));
-  var newlyUnlocked=Math.min(7, Math.floor(score/AREA_STEP));
+  var passed=0; for(var li=0; li<LEVEL_SCORES.length; li++){ if(score>=LEVEL_SCORES[li]) passed++; }
+  var na=Math.min(6, passed);
+  var newlyUnlocked=Math.min(7, passed);
   var didUnlock=newlyUnlocked>unlockedCount;
   if(didUnlock) unlockedCount=newlyUnlocked;
   var reached=false;
@@ -773,7 +772,7 @@ function drawRickshaw(x,y){
   ctx.fillStyle=cg; ctx.beginPath(); ctx.roundRect(-40,-37,80,30,13); ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.35)'; ctx.beginPath(); ctx.roundRect(-34,-35,68,8,4); ctx.fill();
   ctx.fillStyle='#FFE9F4'; ctx.beginPath(); ctx.roundRect(-30,-16,60,13,5); ctx.fill();
-  ctx.fillStyle='#8A1448'; ctx.font='700 8px Manrope,sans-serif'; ctx.textAlign='center'; ctx.fillText('RICKSHAW',0,-7);
+  ctx.fillStyle='#FFFFFF'; ctx.font='700 8px Manrope,sans-serif'; ctx.textAlign='center'; ctx.fillText('RICKSHAW',0,-7);
   ctx.fillStyle='#FFD93B'; ctx.beginPath(); ctx.arc(-14,12,7,0,Math.PI*2); ctx.arc(14,12,7,0,Math.PI*2); ctx.fill();
   ctx.fillStyle='#7A5B00'; ctx.font='10px sans-serif'; ctx.textAlign='center'; ctx.fillText('✿',-14,16); ctx.fillText('✿',14,16);
   ctx.fillStyle='#FFF3B0'; ctx.font='700 10px Manrope,sans-serif'; ctx.fillText('Rickshaw',0,25);
@@ -809,7 +808,7 @@ function drawFake(x,y){
   box3D(-46,-21,92,42,10,'#5A1220','#2A0810',4);
   ctx.strokeStyle='#FF2E4D'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.roundRect(-46,-25,92,42,10); ctx.stroke();
   ctx.fillStyle='#FF8496'; ctx.font='700 9.5px "JetBrains Mono",monospace'; ctx.textAlign='center'; ctx.fillText('⚠ HALLUCINATION',0,-8);
-  ctx.fillStyle='rgba(255,255,255,.7)'; ctx.font='600 8px monospace'; ctx.fillText('FAKE INFO',0,7);
+  ctx.fillStyle='#FFFFFF'; ctx.font='600 8px monospace'; ctx.fillText('FAKE INFO',0,7);
   ctx.restore();
 }
 function drawCity(){
@@ -920,7 +919,7 @@ function draw(){
     ctx.beginPath(); ctx.roundRect(-27,-24,54,40,9); ctx.fill(); ctx.stroke(); ctx.shadowBlur=0;
     ctx.fillStyle='rgba(255,255,255,.14)'; ctx.beginPath(); ctx.roundRect(-24,-22,48,9,4); ctx.fill();
     ctx.font='16px sans-serif'; ctx.textAlign='center'; ctx.fillText(s.emo,0,-6);
-    ctx.fillStyle=s.col; ctx.font='700 8.5px "JetBrains Mono",monospace'; ctx.fillText(s.txt,0,9);
+    ctx.fillStyle='#FFFFFF'; ctx.font='700 9.5px "JetBrains Mono",monospace'; ctx.shadowColor='rgba(0,0,0,.8)'; ctx.shadowBlur=4; ctx.fillText(s.txt,0,9); ctx.shadowBlur=0;
     ctx.restore();
   });
   items.forEach(function(it){
@@ -937,7 +936,7 @@ function draw(){
       ctx.fillStyle=pg; ctx.beginPath(); ctx.roundRect(-46,-19,92,32,999); ctx.fill();
       ctx.fillStyle='rgba(255,255,255,.38)'; ctx.beginPath(); ctx.roundRect(-38,-16,76,9,999); ctx.fill();
       ctx.strokeStyle='rgba(255,255,255,.4)'; ctx.lineWidth=1; ctx.beginPath(); ctx.roundRect(-45.5,-18.5,91,31,999); ctx.stroke();
-      ctx.fillStyle='#fff'; ctx.font='700 10.5px "JetBrains Mono",monospace'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('✦ '+it.label,0,-2);
+      ctx.fillStyle='#fff'; ctx.font='700 11.5px "JetBrains Mono",monospace'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.shadowColor='rgba(0,0,0,.65)'; ctx.shadowBlur=4; ctx.fillText('✦ '+it.label,0,-2); ctx.shadowBlur=0;
     } else if(it.type==='cha'){
       ctx.fillStyle='rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(4,10,24,8,0,0,Math.PI*2); ctx.fill();
       ctx.fillStyle='#B97E00'; ctx.beginPath(); ctx.ellipse(0,3,24,24,0,0,Math.PI*2); ctx.fill();
@@ -963,7 +962,7 @@ function draw(){
   ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
   var tg=ctx.createLinearGradient(0,0,0,90); tg.addColorStop(0,'rgba(120,170,255,.07)'); tg.addColorStop(1,'rgba(120,170,255,0)');
   ctx.fillStyle=tg; ctx.fillRect(0,0,W,90);
-  if(state==='playing'){ ctx.fillStyle='rgba(10,10,20,.55)'; ctx.beginPath(); ctx.roundRect(190,12,180,28,999); ctx.fill(); ctx.fillStyle='#FFD93B'; ctx.font='700 13.5px Manrope,sans-serif'; ctx.textAlign='center'; ctx.fillText('📍 '+LEVELS[areaIdx],280,30); }
+  if(state==='playing'){ ctx.fillStyle='rgba(10,10,20,.8)'; ctx.beginPath(); ctx.roundRect(190,12,180,28,999); ctx.fill(); ctx.fillStyle='#FFFFFF'; ctx.font='700 14px Manrope,sans-serif'; ctx.textAlign='center'; ctx.fillText('📍 '+LEVELS[areaIdx],280,30); }
 }
 function loop(){
   frame++;
