@@ -418,33 +418,22 @@ function copyPrompt(idx, btn){
 // and emails the ebook. Fill in the four values below once the form is
 // created; until then the form shows a "not ready" message instead of
 // pretending to submit.
-// Method: hidden-iframe POST to the form's /formResponse URL. A fetch with
-// mode 'no-cors' was NOT used because it returns an opaque response, so
-// the page could never tell whether Google accepted the submission. With
-// the iframe, Google's confirmation page loading inside it is a real
-// completion signal, and the page never navigates away.
+// Method: fetch POST (mode 'no-cors') to the form's /formResponse URL.
+// The hidden-iframe POST was tried first, but in practice the response
+// never reached Google Forms even though the page showed success: the
+// iframe's load event also fires for an error page, so it could not be
+// trusted, and the submission itself was unreliable. A direct POST with
+// the same fields works (verified), and fetch sends exactly that POST.
+// The response is opaque, so success here means the request was sent;
+// the poller then saves the visitor and emails the ebook within ~5 min.
 var GOOGLE_FORM_ID='1FAIpQLSd9EioQ006rJ4f30cdyIMiDSaKwm4dU77fvd8NQNNXLMs_z8Q'; // e.g. '1FAIpQLS...'
 var FORM_ENTRY_NAME='entry.1270963020';
 var FORM_ENTRY_WHATSAPP='entry.271098510';
 var FORM_ENTRY_EMAIL='entry.390794850';
-var ebookSubmitToken=0, ebookSubmitPending=false, ebookSubmitTimer=null;
 
 function ebookFormHTML(){
   return '<div class="ebook-box"><b>"Prompt to Professional", by Faraz</b><p>His ebook on prompting like a professional. Leave your name, WhatsApp number and email, and a copy will be sent to your email.</p><form class="ebook-form"><input type="text" name="readerName" placeholder="Your name" autocomplete="name" required><input type="tel" name="readerWhatsapp" placeholder="Your WhatsApp number" autocomplete="tel" inputmode="tel" required><input type="email" name="readerEmail" placeholder="Your email address" autocomplete="email" required><button type="submit">Request a copy</button></form><div class="ebook-done"></div></div>';
 }
-function ebookFormTarget(){
-  var iframe=document.getElementById('ebookFormTarget');
-  if(!iframe){
-    iframe=document.createElement('iframe');
-    iframe.id='ebookFormTarget'; iframe.name='ebookFormTarget';
-    iframe.style.display='none'; iframe.setAttribute('aria-hidden','true');
-    document.body.appendChild(iframe);
-  }
-  return iframe;
-}
-// Create the hidden iframe at page load, so its initial empty load fires
-// while no submission is pending and can never fake a success.
-ebookFormTarget();
 document.addEventListener('submit', function(e){
   var form=e.target;
   if(!form.classList || !form.classList.contains('ebook-form')) return;
@@ -470,13 +459,13 @@ document.addEventListener('submit', function(e){
   }
   done.classList.remove('show'); done.classList.remove('error');
   if(btn){ btn.disabled=true; btn.textContent='Sending…'; }
-  var myToken=++ebookSubmitToken;
-  ebookSubmitPending=true;
-  var iframe=ebookFormTarget();
-  function onIframeLoad(){
-    if(!ebookSubmitPending || myToken!==ebookSubmitToken) return;
-    ebookSubmitPending=false;
-    if(ebookSubmitTimer){ clearTimeout(ebookSubmitTimer); ebookSubmitTimer=null; }
+  var params=new URLSearchParams();
+  params.append(FORM_ENTRY_NAME, name);
+  params.append(FORM_ENTRY_WHATSAPP, whatsapp);
+  params.append(FORM_ENTRY_EMAIL, email);
+  var settled=false;
+  function showSent(){
+    if(settled) return; settled=true;
     done.classList.remove('error');
     done.innerHTML='<b>Thank you, '+name.replace(/</g,'&lt;')+'.</b><br>The ebook <b>"Prompt to Professional"</b> is on its way to <b>'+email.replace(/</g,'&lt;')+'</b>. Please check your inbox in a few minutes.';
     done.classList.add('show');
@@ -484,32 +473,17 @@ document.addEventListener('submit', function(e){
     form.reset();
     showToast('Ebook on its way to '+email);
   }
-  iframe.removeEventListener('load', onIframeLoad);
-  iframe.addEventListener('load', onIframeLoad);
-  if(ebookSubmitTimer){ clearTimeout(ebookSubmitTimer); }
-  ebookSubmitTimer=setTimeout(function(){
-    if(ebookSubmitPending && myToken===ebookSubmitToken){
-      ebookSubmitPending=false;
-      showError();
-    }
-  }, 30000);
-  var gf=document.createElement('form');
-  gf.method='POST';
-  gf.action='https://docs.google.com/forms/d/e/'+GOOGLE_FORM_ID+'/formResponse';
-  gf.target='ebookFormTarget';
-  gf.style.display='none';
-  [[FORM_ENTRY_NAME, name],[FORM_ENTRY_WHATSAPP, whatsapp],[FORM_ENTRY_EMAIL, email]].forEach(function(pair){
-    var input=document.createElement('input');
-    input.type='hidden'; input.name=pair[0]; input.value=pair[1];
-    gf.appendChild(input);
-  });
-  document.body.appendChild(gf);
-  gf.submit();
-  // Do not remove the form right away: removing it synchronously after
-  // submit() can abort the POST in some browsers, so the response never
-  // reaches Google Forms. Remove it only after the iframe answers (or
-  // after the 30-second timeout fires), in onIframeLoad / the timeout.
-  setTimeout(function(){ if(gf.parentNode) document.body.removeChild(gf); }, 5000);
+  function showFailed(){
+    if(settled) return; settled=true;
+    showError();
+  }
+  // If the request hangs, do not leave the visitor waiting forever.
+  setTimeout(showFailed, 30000);
+  fetch('https://docs.google.com/forms/d/e/'+GOOGLE_FORM_ID+'/formResponse', {
+    method:'POST', mode:'no-cors',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:params.toString()
+  }).then(showSent, showFailed);
 });
 
 // ---------- Meet Faraz: intro facts, one revealed per level ----------
