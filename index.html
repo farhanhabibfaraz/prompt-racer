@@ -410,12 +410,41 @@ function copyPrompt(idx, btn){
   }
 }
 
-// ---------- Ebook signup: posts to the Apps Script backend, which emails the ebook and saves the visitor ----------
-var EBOOK_BACKEND_URL='https://script.google.com/macros/s/AKfycbwg85TukAcyeiEr1dmwar5hW3o2eDPUHu7hqphhmBaKcE5Jre8QaIJ4mqqiZQN19dqR/exec';
+// ---------- Ebook signup: posts to the Google Form backend ----------
+// Why a Google Form, not the old Apps Script web app: the web app rejected
+// anonymous POSTs ("You do not have permission"), while Google Forms
+// accepts anonymous submissions natively. A poller (Poll.gs in the Apps
+// Script project) reads new form responses, saves the visitor to the sheet
+// and emails the ebook. Fill in the four values below once the form is
+// created; until then the form shows a "not ready" message instead of
+// pretending to submit.
+// Method: hidden-iframe POST to the form's /formResponse URL. A fetch with
+// mode 'no-cors' was NOT used because it returns an opaque response, so
+// the page could never tell whether Google accepted the submission. With
+// the iframe, Google's confirmation page loading inside it is a real
+// completion signal, and the page never navigates away.
+var GOOGLE_FORM_ID='1FAIpQLSd9EioQ006rJ4f30cdyIMiDSaKwm4dU77fvd8NQNNXLMs_z8Q'; // e.g. '1FAIpQLS...'
+var FORM_ENTRY_NAME='entry.1270963020';
+var FORM_ENTRY_WHATSAPP='entry.271098510';
+var FORM_ENTRY_EMAIL='entry.390794850';
+var ebookSubmitToken=0, ebookSubmitPending=false, ebookSubmitTimer=null;
 
 function ebookFormHTML(){
   return '<div class="ebook-box"><b>"Prompt to Professional", by Faraz</b><p>His ebook on prompting like a professional. Leave your name, WhatsApp number and email, and a copy will be sent to your email.</p><form class="ebook-form"><input type="text" name="readerName" placeholder="Your name" autocomplete="name" required><input type="tel" name="readerWhatsapp" placeholder="Your WhatsApp number" autocomplete="tel" inputmode="tel" required><input type="email" name="readerEmail" placeholder="Your email address" autocomplete="email" required><button type="submit">Request a copy</button></form><div class="ebook-done"></div></div>';
 }
+function ebookFormTarget(){
+  var iframe=document.getElementById('ebookFormTarget');
+  if(!iframe){
+    iframe=document.createElement('iframe');
+    iframe.id='ebookFormTarget'; iframe.name='ebookFormTarget';
+    iframe.style.display='none'; iframe.setAttribute('aria-hidden','true');
+    document.body.appendChild(iframe);
+  }
+  return iframe;
+}
+// Create the hidden iframe at page load, so its initial empty load fires
+// while no submission is pending and can never fake a success.
+ebookFormTarget();
 document.addEventListener('submit', function(e){
   var form=e.target;
   if(!form.classList || !form.classList.contains('ebook-form')) return;
@@ -432,29 +461,51 @@ document.addEventListener('submit', function(e){
     if(btn){ btn.disabled=false; btn.textContent='Request a copy'; }
     showToast('Ebook request failed, please try again');
   }
+  // The Google Form is not configured yet: do not pretend to submit.
+  if(!GOOGLE_FORM_ID || GOOGLE_FORM_ID.indexOf('PASTE_')===0){
+    done.innerHTML='<b>Sorry, that did not go through.</b><br>Ebook signup is not ready yet. Please try again later.';
+    done.classList.add('show'); done.classList.add('error');
+    showToast('Ebook signup is not ready yet');
+    return;
+  }
   done.classList.remove('show'); done.classList.remove('error');
   if(btn){ btn.disabled=true; btn.textContent='Sending…'; }
-  // text/plain keeps this a simple request, so the browser skips the CORS preflight.
-  fetch(EBOOK_BACKEND_URL, {
-    method:'POST',
-    headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify({name:name, email:email, whatsapp:whatsapp})
-  }).then(function(res){
-    return res.json().catch(function(){ return null; });
-  }).then(function(data){
-    if(data && data.ok===true){
-      done.classList.remove('error');
-      done.innerHTML='<b>Thank you, '+name.replace(/</g,'&lt;')+'.</b><br>The ebook <b>"Prompt to Professional"</b> has been sent to <b>'+email.replace(/</g,'&lt;')+'</b>. Please check your inbox.';
-      done.classList.add('show');
-      if(btn){ btn.disabled=false; btn.textContent='Request a copy'; }
-      form.reset();
-      showToast('Ebook sent to '+email);
-    } else {
+  var myToken=++ebookSubmitToken;
+  ebookSubmitPending=true;
+  var iframe=ebookFormTarget();
+  function onIframeLoad(){
+    if(!ebookSubmitPending || myToken!==ebookSubmitToken) return;
+    ebookSubmitPending=false;
+    if(ebookSubmitTimer){ clearTimeout(ebookSubmitTimer); ebookSubmitTimer=null; }
+    done.classList.remove('error');
+    done.innerHTML='<b>Thank you, '+name.replace(/</g,'&lt;')+'.</b><br>The ebook <b>"Prompt to Professional"</b> is on its way to <b>'+email.replace(/</g,'&lt;')+'</b>. Please check your inbox in a few minutes.';
+    done.classList.add('show');
+    if(btn){ btn.disabled=false; btn.textContent='Request a copy'; }
+    form.reset();
+    showToast('Ebook on its way to '+email);
+  }
+  iframe.removeEventListener('load', onIframeLoad);
+  iframe.addEventListener('load', onIframeLoad);
+  if(ebookSubmitTimer){ clearTimeout(ebookSubmitTimer); }
+  ebookSubmitTimer=setTimeout(function(){
+    if(ebookSubmitPending && myToken===ebookSubmitToken){
+      ebookSubmitPending=false;
       showError();
     }
-  }).catch(function(){
-    showError();
+  }, 30000);
+  var gf=document.createElement('form');
+  gf.method='POST';
+  gf.action='https://docs.google.com/forms/d/e/'+GOOGLE_FORM_ID+'/formResponse';
+  gf.target='ebookFormTarget';
+  gf.style.display='none';
+  [[FORM_ENTRY_NAME, name],[FORM_ENTRY_WHATSAPP, whatsapp],[FORM_ENTRY_EMAIL, email]].forEach(function(pair){
+    var input=document.createElement('input');
+    input.type='hidden'; input.name=pair[0]; input.value=pair[1];
+    gf.appendChild(input);
   });
+  document.body.appendChild(gf);
+  gf.submit();
+  document.body.removeChild(gf);
 });
 
 // ---------- Meet Faraz: intro facts, one revealed per level ----------
